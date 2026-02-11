@@ -37,21 +37,10 @@ src_path = os.path.join(project_root, "src")
 if src_path not in sys.path:
     sys.path.append(src_path)
 
-try:
-    from utils.logging_utils import TqdmLoggingHandler
-except ImportError:
-    class TqdmLoggingHandler(logging.Handler):
-        def emit(self, record):
-            try:
-                msg = self.format(record)
-                print(msg) # Simple fallback
-            except Exception:
-                self.handleError(record)
-
 logger = logging.getLogger("IngestaoBronzeBalanca")
 logger.setLevel(logging.INFO)
 if not logger.handlers:
-    handler = TqdmLoggingHandler()
+    handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
     logger.addHandler(handler)
 

@@ -106,9 +106,9 @@ Para garantir alta performance de leitura e controle de custos de armazenamento,
 │   │   ├── 06_transf_*.py      # 🔄 Silver: Transformação CNPJ (Schema Mapping)
 │   │   └── 07_transf_*.py      # 🏆 Gold: Modelagem Dimensional (Star Schema)
 │   ├── utils/                  # Bibliotecas compartilhadas
-│   │   ├── config.py           # Gerenciamento de configuração e variáveis de ambiente
-│   │   ├── logging_utils.py    # Handler de logs customizado
-│   │   └── transformations.py  # Funções reutilizáveis Spark
+│   │   ├── transformations.py  # Funções de limpeza e padronização
+│   │   ├── file_validator.py   # Validação de arquivos (Magic Numbers)
+│   │   └── config.py           # Configurações centralizadas e acesso Azure
 ├── requirements.txt            # Dependências do projeto
 └── README.md                   # Este arquivo
 ```

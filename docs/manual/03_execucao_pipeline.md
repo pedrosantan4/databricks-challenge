@@ -44,6 +44,6 @@ python src/scripts/07_transformacao_gold.py
 ```
 
 ## 📊 Monitoramento
-*   Os scripts exibem barras de progresso (`tqdm`) no terminal.
+*   Os scripts exibem logs de progresso no terminal.
 *   Logs detalhados são salvos localmente na pasta `logs/`.
 *   Logs também são enviados para o container `$logs` no Azure Blob Storage.

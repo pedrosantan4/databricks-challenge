@@ -36,7 +36,6 @@ if src_path not in sys.path:
     sys.path.append(src_path)
 
 import utils.config as config
-from utils.logging_utils import TqdmLoggingHandler
 
 # Configura Logger
 logger = logging.getLogger("Gold_Transformation")

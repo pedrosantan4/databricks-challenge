@@ -39,15 +39,6 @@ src_dir = os.path.join(project_root, "src")
 if src_dir not in sys.path:
     sys.path.append(src_dir)
 
-# Import TqdmLoggingHandler
-try:
-    from utils.logging_utils import TqdmLoggingHandler
-except ImportError:
-    # Fallback simplificado sem tqdm
-    class TqdmLoggingHandler(logging.StreamHandler):
-        def __init__(self):
-            super().__init__(sys.stdout)
-
 # Import SmartFileLoader
 from utils.file_validator import SmartFileLoader
 
@@ -209,7 +200,7 @@ def setup_logging(pipeline_run_id: str):
     logger.setLevel(logging.INFO)
     logger.handlers.clear()
     
-    console_handler = TqdmLoggingHandler()
+    console_handler = logging.StreamHandler(sys.stdout)
     console_handler.setLevel(logging.INFO)
     console_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s', datefmt='%H:%M:%S')
     console_handler.setFormatter(console_formatter)

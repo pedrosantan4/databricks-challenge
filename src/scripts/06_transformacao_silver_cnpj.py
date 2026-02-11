@@ -8,7 +8,6 @@ import os
 import sys
 import json
 import logging
-import tqdm
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, trim, lower, when, count, lit, upper
 from dotenv import load_dotenv
@@ -38,19 +37,14 @@ if src_path not in sys.path:
 
 import utils.config as config
 from utils.transformations import BaseTransform, normalize_column_name
-from utils.logging_utils import TqdmLoggingHandler
 
 # Configura Logger Global
 logger = logging.getLogger("BronzeToSilver_CNPJ")
 logger.setLevel(logging.INFO)
 if not logger.handlers:
-    try:
-        handler = TqdmLoggingHandler()
-        handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
-        logger.addHandler(handler)
-    except Exception:
-        handler = logging.StreamHandler(sys.stdout)
-        logger.addHandler(handler)
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
+    logger.addHandler(handler)
 
 # COMMAND ----------
 
@@ -295,9 +289,9 @@ def process_cnpj():
     base_url_trusted = config.get_base_path("trusted", "target", protocol)
 
     # 3. Processar cada pasta individualmente
-    pbar = tqdm.tqdm(folders, desc="Processando CNPJ")
-    for folder_name in pbar:
-        pbar.set_description(f"Processando: {folder_name}")
+    logger.info("Processando CNPJ...")
+    for folder_name in folders:
+        logger.info(f"Processando: {folder_name}")
         
         source_path = f"{base_url_raw}/cnpj/{folder_name}"
         target_path = f"{base_url_trusted}/cnpj/{folder_name}"
