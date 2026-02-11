@@ -1,4 +1,5 @@
 # Databricks notebook source
+# Databricks notebook source
 # MAGIC %md
 # MAGIC # Ingestão Bronze: Dados Públicos CNPJ
 # MAGIC 
@@ -512,3 +513,4 @@ def run_pipeline():
 
 if __name__ == "__main__":
     run_pipeline()
+
