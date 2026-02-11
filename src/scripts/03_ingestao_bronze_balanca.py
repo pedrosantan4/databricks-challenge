@@ -76,6 +76,11 @@ TARGET_CONTAINER = "raw"
 SOURCE_ABFSS_PATH = config.get_base_path(SOURCE_CONTAINER, "landing", protocol)
 TARGET_ABFSS_PATH = config.get_base_path(TARGET_CONTAINER, "target", protocol)
 
+# Flag para forçar recarga completa (limpa diretórios de destino)
+# Útil para corrigir conflitos de schema (ex: Int vs String) durante desenvolvimento
+FORCE_FULL_LOAD = True
+processed_folders = set()
+
 # =============================================================================
 # CARREGAMENTO DE SCHEMA
 # =============================================================================
@@ -236,6 +241,21 @@ for blob_name, name in arquivos_filtrados:
 
         path_destino = f"{TARGET_ABFSS_PATH}/{nome_pasta_raw}"
         
+        # Lógica de Full Load / Limpeza de Schema
+        if FORCE_FULL_LOAD and path_destino not in processed_folders:
+            try:
+                logger.info(f"   🧹 [Full Load] Limpando diretório de destino: {path_destino}")
+                # Tenta remover via dbutils
+                try:
+                    dbutils.fs.rm(path_destino, recurse=True)
+                except Exception:
+                    # Fallback para Azure SDK se necessário (mas aqui já estamos no loop de ingestão que assume Databricks/Spark)
+                    pass
+            except Exception as e:
+                logger.warning(f"   ⚠️ Falha ao limpar diretório (pode não existir): {e}")
+            
+            processed_folders.add(path_destino)
+
         (df_temp.write 
             .format("delta") 
             .mode("append") 
