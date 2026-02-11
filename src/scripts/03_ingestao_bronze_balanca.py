@@ -12,7 +12,6 @@ import sys
 import json
 import logging
 import re
-import tqdm
 import shutil
 import tempfile
 import pyspark.sql.functions as F
@@ -180,10 +179,8 @@ logger.info(f"Arquivos válidos para ingestão: {len(arquivos_filtrados)}")
 TEMP_DIR = os.path.join(tempfile.gettempdir(), "balanca_ingestion")
 os.makedirs(TEMP_DIR, exist_ok=True)
 
-pbar = tqdm.tqdm(arquivos_filtrados, desc="Ingestão Bronze")
-
-for blob_name, name in pbar:
-    pbar.set_description(f"Ingerindo: {name}")
+for blob_name, name in arquivos_filtrados:
+    logger.info(f"Ingerindo: {name}")
     
     file_temp_dir = os.path.join(TEMP_DIR, f"staging_{name}")
     os.makedirs(file_temp_dir, exist_ok=True)

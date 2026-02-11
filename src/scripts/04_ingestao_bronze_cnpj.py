@@ -43,22 +43,10 @@ if src_dir not in sys.path:
 try:
     from utils.logging_utils import TqdmLoggingHandler
 except ImportError:
-    from tqdm import tqdm
-    class TqdmLoggingHandler(logging.Handler):
-        def emit(self, record):
-            try:
-                msg = self.format(record)
-                tqdm.write(msg)
-                self.flush()
-            except Exception:
-                self.handleError(record)
-
-try:
-    from tqdm import tqdm
-except ImportError:
-    def tqdm(iterable=None, *args, **kwargs):
-        return iterable
-    tqdm.write = print
+    # Fallback simplificado sem tqdm
+    class TqdmLoggingHandler(logging.StreamHandler):
+        def __init__(self):
+            super().__init__(sys.stdout)
 
 # Import SmartFileLoader
 from utils.file_validator import SmartFileLoader

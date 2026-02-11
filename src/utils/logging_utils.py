@@ -1,21 +1,14 @@
 # Databricks notebook source
 import logging
-import tqdm
+import sys
 
 # COMMAND ----------
 
-class TqdmLoggingHandler(logging.Handler):
+class TqdmLoggingHandler(logging.StreamHandler):
     """
-    Handler customizado para redirecionar logs para tqdm.write(),
-    evitando que a barra de progresso seja quebrada pelos prints de log.
+    Deprecated: Mantido para compatibilidade, mas agora usa logging.StreamHandler padrão
+    já que o tqdm foi removido do projeto.
     """
     def __init__(self, level=logging.NOTSET):
-        super().__init__(level)
-
-    def emit(self, record):
-        try:
-            msg = self.format(record)
-            tqdm.tqdm.write(msg)
-            self.flush()
-        except Exception:
-            self.handleError(record)
+        super().__init__(sys.stdout)
+        self.setLevel(level)
