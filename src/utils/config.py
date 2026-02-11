@@ -1,4 +1,3 @@
-# Databricks notebook source
 import os
 from dotenv import load_dotenv
 
@@ -27,7 +26,6 @@ if not loaded:
     print("[Config] .env não encontrado no caminho explícito. Tentando busca padrão...")
     load_dotenv()
 
-# COMMAND ----------
 
 # --- Key Vault & Protocols ---
 DATABRICKS_SCOPE = "databricks-scope-4"
@@ -64,7 +62,6 @@ def get_config(key, default=None, secret_key=None):
         
     return default
 
-# COMMAND ----------
 
 # --- Configurações de Storage ---
 
@@ -224,7 +221,6 @@ STRUCTURE = {
     }
 }
 
-# COMMAND ----------
 
 def get_target_url(layer):
     """Retorna a URL completa (com SAS) para a camada especificada."""

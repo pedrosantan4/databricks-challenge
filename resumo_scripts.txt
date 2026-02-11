@@ -1,0 +1,63 @@
+RESUMO TÉCNICO DOS SCRIPTS DO PIPELINE DE DADOS
+
+Este documento fornece uma visão técnica detalhada de cada script componente do pipeline ETL, projetado exclusivamente para execução em ambiente Databricks (Cloud Native).
+
+1. src/scripts/01_listagem_arquivos_azure.py
+   - Objetivo: Diagnóstico e observabilidade do Data Lake.
+   - O que faz: Realiza varredura recursiva nos containers (Landing, Raw, Trusted, Refined) para inventariar arquivos.
+   - Detalhes Técnicos:
+     *   Ambiente: Execução via Databricks Driver/Jobs.
+     *   Autenticação: Utiliza Databricks Secrets (`dbutils.secrets.get`) para recuperação segura de credenciais do Key Vault.
+     *   Função Core: `walk_blobs` para iteração eficiente de hierarquias profundas de diretórios no Blob Storage.
+
+2. src/scripts/02_setup_validacao_targets.py
+   - Objetivo: Inicialização de infraestrutura (IaC leve) e "Fail-Fast".
+   - O que faz: Garante que todos os containers de destino existam e sejam graváveis antes do início do processamento pesado.
+   - Detalhes Técnicos:
+     *   Idempotência: Cria containers apenas se não existirem (`if not container_client.exists()`).
+     *   Validação de Permissão: Tenta escrever e deletar um arquivo dummy (`.connection_test`) para confirmar permissões de escrita (Write/Delete ACLs), garantindo a integridade do pipeline no cluster.
+     *   Tratamento de Erros: Captura `ResourceExistsError` e exceções de conexão para feedback claro nos logs do Databricks.
+
+3. src/scripts/03_ingestao_bronze_balanca.py
+   - Objetivo: Ingestão Raw -> Bronze (Balança Comercial).
+   - O que faz: Carrega CSVs da Landing Zone, normaliza nomes de arquivos e colunas básicos, e persiste em Delta Lake.
+   - Detalhes Técnicos:
+     *   Engine: Apache Spark (PySpark) no Databricks.
+     *   Leitura: `spark.read.csv` otimizado para leitura distribuída.
+     *   Escrita: Formato Delta com `mode("overwrite")` e `overwriteSchema=true` para suportar evolução de schema.
+     *   Integração: Utiliza `dbutils` e montagens ou acesso direto via ABFSS/WASBS configurado no cluster.
+
+4. src/scripts/04_ingestao_bronze_cnpj.py
+   - Objetivo: Ingestão Complexa Raw -> Bronze (Dados Públicos CNPJ).
+   - O que faz: Processa arquivos ZIP contendo múltiplos CSVs sem cabeçalho (headerless) e com encoding legado.
+   - Detalhes Técnicos:
+     *   Componente Customizado: Utiliza classe `SmartFileLoader` para orquestrar descompactação no driver do Databricks (Episodic Storage) e upload para DBFS/Blob.
+     *   Desafios de Arquivo: Trata arquivos `ISO-8859-1`, delimitador `;` e ausência de header.
+     *   Otimização Cloud: Implementa lógica de movimentação eficiente entre Driver (Local Temp) e Storage Final, sem dependências de binários Hadoop locais (winutils removido).
+     *   Log Reducation: Configura `spark.sparkContext.setLogLevel("WARN")` para otimizar logs no driver do cluster.
+
+5. src/scripts/05_transformacao_silver_balanca.py
+   - Objetivo: Refinamento Bronze -> Silver (Limpeza e Qualidade).
+   - O que faz: Aplica tipagem forte, remove duplicatas e padroniza strings.
+   - Detalhes Técnicos:
+     *   Herança: Estende classe `BaseTransform` para reutilização de métodos de limpeza.
+     *   Funções Spark: Uso intensivo de funções nativas distribuídas (`trim`, `upper`, `regexp_replace`).
+     *   Otimização Delta: Executa `VACUUM` (via configuração centralizada) para remover arquivos de transação antigos e reduzir custos de storage.
+     *   Particionamento: Avalia necessidade de particionar por Ano/Mês dependendo do volume.
+
+6. src/scripts/06_transformacao_silver_cnpj.py
+   - Objetivo: Refinamento Bronze -> Silver (Schema on Write & Mapping).
+   - O que faz: Transforma colunas genéricas (`_c0`, `_c1`) em schemas de negócio tipados usando definições JSON externas.
+   - Detalhes Técnicos:
+     *   Mapeamento Dinâmico: Carrega schemas de arquivos JSON (em `src/utils/schemas/`) e os aplica aos DataFrames distribuídos.
+     *   Listagem Nativa: Utiliza `dbutils.fs.ls` para listagem de arquivos de altíssima performance no Data Lake, eliminando chamadas de API REST desnecessárias.
+     *   Performance: Filtra colunas irrelevantes cedo no processo (`select` explícito) para reduzir tráfego de rede e shuffle no cluster.
+
+7. src/scripts/07_transformacao_gold.py
+   - Objetivo: Modelagem Dimensional (Star Schema).
+   - O que faz: Cria tabelas Fato (Transações) e Dimensão (Contexto) desnormalizadas para performance de leitura.
+   - Detalhes Técnicos:
+     *   Modelagem: Gera `dim_data` via Spark SQL (explodindo range de datas), `dim_ncm`, `dim_paises` (a partir de distincts da Silver).
+     *   Enriquecimento: Adiciona colunas de auditoria (`dt_atualizacao` com `current_timestamp()`).
+     *   Escrita Otimizada: Tabelas Delta finais prontas para consumo por Power BI (DirectQuery ou Import) via SQL Endpoint ou Cluster.
+     *   Schema: Star Schema clássico para facilitar joins em ferramentas de BI.
