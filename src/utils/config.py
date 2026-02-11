@@ -1,31 +1,7 @@
+"""
+Módulo de configuração centralizado.
+"""
 import os
-from dotenv import load_dotenv
-
-# --- Carregamento de Variáveis de Ambiente ---
-# Configuração robusta de caminhos (Híbrido Local/Databricks)
-try:
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-except NameError:
-    base_dir = os.getcwd()
-
-# Navega para cima até encontrar a pasta 'src' para definir o project_root
-project_root = base_dir
-while not os.path.exists(os.path.join(project_root, 'src')) and project_root != os.path.dirname(project_root):
-    project_root = os.path.dirname(project_root)
-
-# Fallback: se não achou src, usa o base_dir
-if not os.path.exists(os.path.join(project_root, 'src')):
-    project_root = base_dir
-
-env_path = os.path.join(project_root, '.env')
-
-print(f"[Config] Tentando carregar .env de: {env_path}")
-loaded = load_dotenv(dotenv_path=env_path)
-
-if not loaded:
-    print("[Config] .env não encontrado no caminho explícito. Tentando busca padrão...")
-    load_dotenv()
-
 
 # --- Key Vault & Protocols ---
 DATABRICKS_SCOPE = "databricks-scope-4"
@@ -176,12 +152,9 @@ print(f"[Config] TARGET REFINED URL encontrada? {'SIM' if TARGET_REFINED_URL els
 
 if not TARGET_RAW_URL:
     print("\n[ERRO CRITICO] Variáveis de ambiente não encontradas!")
-    print("   O arquivo .env NÃO é sincronizado com o Git por segurança.")
     print("   No Databricks, você deve:")
-    print("   1. Criar o arquivo .env manualmente na raiz do Repo (Upload ou Editor).")
-    print("   2. OU configurar as variáveis de ambiente no Cluster (Compute > Config > Environment Variables).")
-    print("   3. OU configurar Secrets (scope='project-secrets').")
-    print(f"   Caminho esperado do .env: {env_path}\n")
+    print("   1. Configurar as variáveis de ambiente no Cluster (Compute > Config > Environment Variables).")
+    print("   2. OU configurar Secrets (scope='project-secrets').")
 
 # Definição da Estrutura de Containers e Pastas
 STRUCTURE = {

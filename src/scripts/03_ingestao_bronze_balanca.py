@@ -44,7 +44,6 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
     logger.addHandler(handler)
 
-import utils.config as config
 from utils.file_validator import SmartFileLoader
 from azure.storage.blob import ContainerClient
 

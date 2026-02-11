@@ -1,5 +1,4 @@
 # Core Dependencies (Databricks already provides pyspark/delta-spark)
-python-dotenv==1.0.0
 
 # Optional/Local Development (Uncomment if running locally)
 pyspark==3.5.0
