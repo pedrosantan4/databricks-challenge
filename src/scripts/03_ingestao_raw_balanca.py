@@ -1,7 +1,7 @@
 # Databricks notebook source
 # MAGIC %md
 # MAGIC # Ingestão Bronze: Balança Comercial
-# MAGIC 
+# MAGIC
 # MAGIC Ingestão de dados da Balança Comercial para a camada Bronze (Raw -> Bronze).
 # MAGIC Execução exclusiva para ambiente Databricks.
 
@@ -55,6 +55,7 @@ if not logger.handlers:
 # =============================================================================
 # INITIALIZE SPARK SESSION
 # =============================================================================
+
 # COMMAND ----------
 
 def get_spark_session():
@@ -66,6 +67,7 @@ spark = get_spark_session()
 # =============================================================================
 # CONFIGURAÇÕES DE STORAGE E ACESSO
 # =============================================================================
+
 # COMMAND ----------
 
 # Configura acesso via Key Vault (Secret Scopes)
@@ -89,6 +91,7 @@ processed_folders = set()
 # =============================================================================
 # CARREGAMENTO DE SCHEMA
 # =============================================================================
+
 # COMMAND ----------
 
 schema_path = os.path.join(project_root, 'docs', 'schemas', 'balanca_schema.json')
@@ -133,6 +136,7 @@ def get_mapping_for_file(filename):
 # =============================================================================
 # LÓGICA DE INGESTÃO
 # =============================================================================
+
 # COMMAND ----------
 
 arquivos_para_ignorar = []
