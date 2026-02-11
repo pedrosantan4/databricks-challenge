@@ -146,15 +146,19 @@ def get_base_path(container, account_type="target", protocol="wasbs"):
 # Debug de Credenciais (Seguro)
 print(f"[Config] SOURCE Account: {SOURCE_ACCOUNT}")
 print(f"[Config] TARGET Account: {TARGET_ACCOUNT}")
-print(f"[Config] TARGET RAW URL encontrada? {'SIM' if TARGET_RAW_URL else 'NAO'}")
-print(f"[Config] TARGET TRUSTED URL encontrada? {'SIM' if TARGET_TRUSTED_URL else 'NAO'}")
-print(f"[Config] TARGET REFINED URL encontrada? {'SIM' if TARGET_REFINED_URL else 'NAO'}")
 
-if not TARGET_RAW_URL:
-    print("\n[ERRO CRITICO] Variáveis de ambiente não encontradas!")
-    print("   No Databricks, você deve:")
-    print("   1. Configurar as variáveis de ambiente no Cluster (Compute > Config > Environment Variables).")
-    print("   2. OU configurar Secrets (scope='project-secrets').")
+# Verifica credenciais do Key Vault
+target_key_check = get_config("AZURE_STORAGE_ACCOUNT_KEY_TARGET", secret_key=KV_SECRET_TARGET)
+landing_key_check = get_config("AZURE_STORAGE_ACCOUNT_KEY_LANDING", secret_key=KV_SECRET_LANDING)
+
+if target_key_check and landing_key_check:
+    print(f"[Config] ✅ Credenciais Key Vault encontradas para '{TARGET_ACCOUNT}' e '{SOURCE_ACCOUNT}'.")
+    print(f"[Config]    Modo de Operação: ABFSS (Secure)")
+elif TARGET_RAW_URL:
+    print(f"[Config] ℹ️ URLs SAS encontradas. Modo de Operação: WASBS (Legacy/Fallback)")
+else:
+    print("\n[Config] ⚠️ Nenhuma credencial explícita (Key Vault ou SAS) detectada na inicialização.")
+    print("         O acesso dependerá da sessão Spark ativa ou Managed Identity.")
 
 # Definição da Estrutura de Containers e Pastas
 STRUCTURE = {
