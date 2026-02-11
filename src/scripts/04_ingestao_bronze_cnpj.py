@@ -95,6 +95,9 @@ SOURCE_ABFSS_PATH = config.get_base_path(SOURCE_CONTAINER, "landing", protocol)
 # Ajuste: Adicionado /cnpj para garantir organização dentro do raw (raw/cnpj/empresas...)
 TARGET_ABFSS_PATH = f"{config.get_base_path(TARGET_CONTAINER, 'target', protocol)}/cnpj"
 
+# Flag para forçar recarga completa (limpa diretórios de destino)
+FORCE_FULL_LOAD = True
+
 LOGS_CONTAINER = "$logs"
 LOGS_ABFSS_PATH = config.get_base_path(LOGS_CONTAINER, "target", protocol)
 
@@ -155,6 +158,11 @@ ENTITY_FOLDER_MAP = {
     "PAISES": "paises",
     "QUALIFICACOES": "qualificacoes"
 }
+
+# Flag para forçar recarga completa (limpa diretórios de destino)
+# Útil para corrigir conflitos de schema
+FORCE_FULL_LOAD = True
+processed_folders = set()
 
 # =============================================================================
 # CARREGAMENTO DE SCHEMA (Substitui COLUMN_NAMES hardcoded)
@@ -425,6 +433,19 @@ def process_entity(entity_name: str, file_pattern_csv: str, logger: logging.Logg
                 # Usa mapeamento para nome amigável ou fallback para minúsculo
                 folder_name = ENTITY_FOLDER_MAP.get(entity_name, entity_name.lower())
                 target_path = f"{TARGET_ABFSS_PATH}/{folder_name}"
+                
+                # [FULL LOAD FIX] Limpeza explícita na primeira escrita da entidade
+                if FORCE_FULL_LOAD and first_batch and target_path not in processed_folders:
+                    try:
+                        logger.info(f"[{entity_name}] 🧹 [Full Load] Limpando diretório de destino: {target_path}")
+                        try:
+                            dbutils.fs.rm(target_path, recurse=True)
+                        except Exception:
+                            pass
+                    except Exception as e:
+                        logger.warning(f"[{entity_name}] ⚠️ Falha ao limpar diretório: {e}")
+                    processed_folders.add(target_path)
+
                 mode = "overwrite" if first_batch else "append"
                 
                 writer = df_to_write.write.format("delta").mode(mode).option("overwriteSchema", "true" if first_batch else "false")
