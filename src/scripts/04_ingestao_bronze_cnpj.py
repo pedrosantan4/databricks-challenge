@@ -44,7 +44,7 @@ from utils.file_validator import SmartFileLoader
 
 # Windows Hadoop Workaround REMOVED
 
-# COMMAND ----------
+
 
 # Initialize Spark
 def get_spark_session():
@@ -59,7 +59,7 @@ log4j.LogManager.getLogger("org.apache.spark").setLevel(log4j.Level.WARN)
 log4j.LogManager.getLogger("org.apache.hadoop").setLevel(log4j.Level.WARN)
 log4j.LogManager.getLogger("py4j").setLevel(log4j.Level.ERROR)
 
-# COMMAND ----------
+
 
 # DBUtils
 try:
@@ -71,7 +71,7 @@ except ImportError:
 
 
 # Configuration
-# COMMAND ----------
+
 
 from utils import config
 
@@ -177,7 +177,7 @@ except Exception as e:
     # Fallback vazio ou erro crítico? Melhor erro crítico ou logar
     COLUMN_NAMES = {}
 
-# COMMAND ----------
+
 
 # Logging
 class BlobStorageHandler(logging.Handler):
@@ -222,7 +222,7 @@ def setup_logging(pipeline_run_id: str):
     
     return logger, blob_handler
 
-# COMMAND ----------
+
 
 # Extraction Logic
 def download_data(logger):
@@ -474,7 +474,7 @@ def process_entity(entity_name: str, file_pattern_csv: str, logger: logging.Logg
     except Exception as e:
         logger.error(f"[{entity_name}] Critical error: {str(e)}")
 
-# COMMAND ----------
+
 
 def run_pipeline():
     start_time = datetime.now()
@@ -511,7 +511,7 @@ def run_pipeline():
     logger.info("PIPELINE COMPLETED")
     blob_handler.flush_to_blob(f"{LOGS_ABFSS_PATH}/cnpj_pipeline_{pipeline_run_id}.log")
 
-# COMMAND ----------
+
 
 if __name__ == "__main__":
     run_pipeline()

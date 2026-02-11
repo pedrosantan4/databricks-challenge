@@ -42,13 +42,13 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
     logger.addHandler(handler)
 
-# COMMAND ----------
+
 
 def get_spark_session():
     """Obtém a sessão Spark ativa (Databricks)."""
     return SparkSession.builder.getOrCreate()
 
-# COMMAND ----------
+
 
 def list_raw_folders(spark, protocol):
     """
@@ -83,7 +83,7 @@ def list_raw_folders(spark, protocol):
         raise e
 
 
-# COMMAND ----------
+
 
 def load_schema(schema_path):
     """Carrega o arquivo JSON de schema (tenta UTF-8, fallback para Latin1)."""
@@ -128,7 +128,7 @@ def get_schema_mapping(folder_name, schema):
     logger.warning(f"  ⚠️ Nenhum schema específico encontrado para '{folder_name}'. Usando normalização padrão.")
     return {}
 
-# COMMAND ----------
+
 
 def process_balanca_comercial():
     logger.info(f"\n🚀 Iniciando processamento Balança Comercial: Bronze -> Silver")
@@ -270,7 +270,7 @@ def process_balanca_comercial():
     except Exception:
         pass
 
-# COMMAND ----------
+
 
 if __name__ == "__main__":
     process_balanca_comercial()

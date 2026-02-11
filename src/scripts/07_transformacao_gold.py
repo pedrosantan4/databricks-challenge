@@ -4,7 +4,7 @@
 # MAGIC 
 # MAGIC Criação de dimensões e tabelas fato para análise (Silver -> Gold).
 
-# COMMAND ----------
+
 
 import os
 import sys
@@ -41,7 +41,7 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter('%(asctime)s - %(levelname)s - %(message)s', datefmt='%H:%M:%S'))
     logger.addHandler(handler)
 
-# COMMAND ----------
+
 
 # Constantes de Auditoria
 CAMPO_ATUALIZACAO = "dt_atualizacao"
@@ -50,7 +50,7 @@ def get_spark_session():
     """Obtém a sessão Spark ativa (Databricks)."""
     return SparkSession.builder.getOrCreate()
 
-# COMMAND ----------
+
 
 def adicionar_metadados(df):
     """Adiciona colunas de auditoria."""
@@ -420,7 +420,7 @@ def processar_gold():
     spark.stop()
     logger.info("🏁 Processamento Gold Finalizado.")
 
-# COMMAND ----------
+
 
 if __name__ == "__main__":
     processar_gold()
