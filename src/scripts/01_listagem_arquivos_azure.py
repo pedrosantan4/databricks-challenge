@@ -4,10 +4,12 @@
 # MAGIC 
 # MAGIC Lista arquivos nos containers de origem (Landing/Raw) para diagnóstico e verificação.
 
-
+# COMMAND ----------
 
 import os
 import sys
+from azure.storage.blob import ContainerClient
+from utils.config import STRUCTURE
 
 # Adiciona o diretório 'src' ao sys.path para permitir imports de 'utils'
 # Configuração robusta de caminhos (Híbrido Local/Databricks)
@@ -25,10 +27,9 @@ src_dir = os.path.join(current_dir, 'src')
 if src_dir not in sys.path:
     sys.path.append(src_dir)
 
-from azure.storage.blob import ContainerClient
-from utils.config import STRUCTURE
 
 
+# COMMAND ----------
 
 def list_landing_blobs():
     """Valida e lista arquivos na camada Landing (Origem)."""
@@ -88,7 +89,7 @@ def list_landing_blobs():
             else:
                 print(f"  ❌ Erro: {str(e)}")
 
-
+# COMMAND ----------
 
 if __name__ == "__main__":
     list_landing_blobs()

@@ -19,6 +19,11 @@ import pyspark.sql.functions as F
 from pyspark.sql import SparkSession, DataFrame
 from azure.storage.blob import ContainerClient
 
+# Import SmartFileLoader
+from utils.file_validator import SmartFileLoader
+
+from utils import config
+
 # Add project root to sys.path
 # Configuração robusta de caminhos (Híbrido Local/Databricks)
 try:
@@ -39,12 +44,11 @@ src_dir = os.path.join(project_root, "src")
 if src_dir not in sys.path:
     sys.path.append(src_dir)
 
-# Import SmartFileLoader
-from utils.file_validator import SmartFileLoader
+
 
 # Windows Hadoop Workaround REMOVED
 
-
+# COMMAND ----------
 
 # Initialize Spark
 def get_spark_session():
@@ -59,7 +63,7 @@ log4j.LogManager.getLogger("org.apache.spark").setLevel(log4j.Level.WARN)
 log4j.LogManager.getLogger("org.apache.hadoop").setLevel(log4j.Level.WARN)
 log4j.LogManager.getLogger("py4j").setLevel(log4j.Level.ERROR)
 
-
+# COMMAND ----------
 
 # DBUtils
 try:
@@ -68,12 +72,8 @@ try:
 except ImportError:
     # Fail fast if not on Databricks
     raise ImportError("Este script deve ser executado no Databricks (DBUtils required).")
-
-
 # Configuration
-
-
-from utils import config
+# COMMAND ----------
 
 # Configura acesso via Key Vault ou SAS/Env (Centralizado)
 protocol = config.configure_spark_access(spark)
@@ -177,7 +177,7 @@ except Exception as e:
     # Fallback vazio ou erro crítico? Melhor erro crítico ou logar
     COLUMN_NAMES = {}
 
-
+# COMMAND ----------
 
 # Logging
 class BlobStorageHandler(logging.Handler):
@@ -222,7 +222,7 @@ def setup_logging(pipeline_run_id: str):
     
     return logger, blob_handler
 
-
+# COMMAND ----------
 
 # Extraction Logic
 def download_data(logger):
@@ -474,7 +474,7 @@ def process_entity(entity_name: str, file_pattern_csv: str, logger: logging.Logg
     except Exception as e:
         logger.error(f"[{entity_name}] Critical error: {str(e)}")
 
-
+# COMMAND ----------
 
 def run_pipeline():
     start_time = datetime.now()
@@ -511,7 +511,7 @@ def run_pipeline():
     logger.info("PIPELINE COMPLETED")
     blob_handler.flush_to_blob(f"{LOGS_ABFSS_PATH}/cnpj_pipeline_{pipeline_run_id}.log")
 
-
+# COMMAND ----------
 
 if __name__ == "__main__":
     run_pipeline()

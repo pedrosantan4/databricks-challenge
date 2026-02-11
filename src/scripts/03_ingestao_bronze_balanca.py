@@ -5,7 +5,7 @@
 # MAGIC Ingestão de dados da Balança Comercial para a camada Bronze (Raw -> Bronze).
 # MAGIC Execução exclusiva para ambiente Databricks.
 
-
+# COMMAND ----------
 
 import os
 import sys
@@ -16,9 +16,14 @@ import shutil
 import tempfile
 import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
+from azure.storage.blob import ContainerClient
+
+# Local Imports
+import utils.config as config
+from utils.file_validator import SmartFileLoader
 
 # =============================================================================
-# LOGGING SETUP
+# LOGGING SETUP & PATH CONFIG
 # =============================================================================
 try:
     base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +42,8 @@ src_path = os.path.join(project_root, "src")
 if src_path not in sys.path:
     sys.path.append(src_path)
 
+
+
 logger = logging.getLogger("IngestaoBronzeBalanca")
 logger.setLevel(logging.INFO)
 if not logger.handlers:
@@ -44,13 +51,12 @@ if not logger.handlers:
     handler.setFormatter(logging.Formatter('%(asctime)s - %(message)s', datefmt='%H:%M:%S'))
     logger.addHandler(handler)
 
-from utils.file_validator import SmartFileLoader
-from azure.storage.blob import ContainerClient
+
 
 # =============================================================================
 # INITIALIZE SPARK SESSION
 # =============================================================================
-
+# COMMAND ----------
 
 def get_spark_session():
     # No Databricks, a sessão já existe.
@@ -61,7 +67,7 @@ spark = get_spark_session()
 # =============================================================================
 # CONFIGURAÇÕES DE STORAGE E ACESSO
 # =============================================================================
-
+# COMMAND ----------
 
 # Configura acesso via Key Vault (Secret Scopes)
 protocol = config.configure_spark_access(spark)
@@ -84,7 +90,7 @@ processed_folders = set()
 # =============================================================================
 # CARREGAMENTO DE SCHEMA
 # =============================================================================
-
+# COMMAND ----------
 
 schema_path = os.path.join(project_root, 'docs', 'schemas', 'balanca_schema.json')
 try:
@@ -95,7 +101,7 @@ except Exception as e:
     logger.error(f"Erro ao carregar schema: {e}")
     full_schema = {}
 
-
+# COMMAND ----------
 
 def get_mapping_for_file(filename):
     """
@@ -128,7 +134,7 @@ def get_mapping_for_file(filename):
 # =============================================================================
 # LÓGICA DE INGESTÃO
 # =============================================================================
-
+# COMMAND ----------
 
 arquivos_para_ignorar = []
 
