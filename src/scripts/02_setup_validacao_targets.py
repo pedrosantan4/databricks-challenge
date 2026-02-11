@@ -9,7 +9,6 @@
 import os
 import sys
 from azure.storage.blob import ContainerClient
-from utils.config import STRUCTURE, get_target_url
 
 # COMMAND ----------
 
@@ -28,6 +27,8 @@ while not os.path.exists(os.path.join(current_dir, 'src')) and current_dir != os
 src_dir = os.path.join(current_dir, 'src')
 if src_dir not in sys.path:
     sys.path.append(src_dir)
+
+from utils.config import STRUCTURE, get_target_url
 
 
 

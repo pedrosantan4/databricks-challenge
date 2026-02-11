@@ -18,11 +18,6 @@ import pyspark.sql.functions as F
 from pyspark.sql import SparkSession
 from azure.storage.blob import ContainerClient
 
-# Local Imports
-import utils.config as config
-from utils.file_validator import SmartFileLoader
-
-# =============================================================================
 # LOGGING SETUP & PATH CONFIG
 # =============================================================================
 try:
@@ -41,6 +36,10 @@ if not os.path.exists(os.path.join(project_root, 'src')):
 src_path = os.path.join(project_root, "src")
 if src_path not in sys.path:
     sys.path.append(src_path)
+
+# Local Imports
+import utils.config as config
+from utils.file_validator import SmartFileLoader
 
 
 

@@ -19,11 +19,6 @@ import pyspark.sql.functions as F
 from pyspark.sql import SparkSession, DataFrame
 from azure.storage.blob import ContainerClient
 
-# Import SmartFileLoader
-from utils.file_validator import SmartFileLoader
-
-from utils import config
-
 # Add project root to sys.path
 # Configuração robusta de caminhos (Híbrido Local/Databricks)
 try:
@@ -43,6 +38,10 @@ if not os.path.exists(os.path.join(project_root, 'src')):
 src_dir = os.path.join(project_root, "src")
 if src_dir not in sys.path:
     sys.path.append(src_dir)
+
+# Import SmartFileLoader
+from utils.file_validator import SmartFileLoader
+from utils import config
 
 
 
