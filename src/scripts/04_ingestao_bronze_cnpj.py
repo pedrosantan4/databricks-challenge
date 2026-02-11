@@ -38,16 +38,14 @@ if not os.path.exists(os.path.join(project_root, 'src')):
 src_dir = os.path.join(project_root, "src")
 if src_dir not in sys.path:
     sys.path.append(src_dir)
+# Windows Hadoop Workaround REMOVED
+
+# COMMAND ----------
 
 # Import SmartFileLoader
 from utils.file_validator import SmartFileLoader
 from utils import config
 
-
-
-# Windows Hadoop Workaround REMOVED
-
-# COMMAND ----------
 
 # Initialize Spark
 def get_spark_session():
