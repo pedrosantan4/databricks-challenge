@@ -483,10 +483,9 @@ def run_pipeline():
     download_data(logger)
     
     total_entities = len(CSV_PATTERNS)
-    with tqdm(total=total_entities, desc="Processing Entities") as pbar:
-        for entity_name, file_pattern in CSV_PATTERNS.items():
-            process_entity(entity_name, file_pattern, logger)
-            pbar.update(1)
+    logger.info(f"Processing {total_entities} entities...")
+    for entity_name, file_pattern in CSV_PATTERNS.items():
+        process_entity(entity_name, file_pattern, logger)
             
     logger.info("PIPELINE COMPLETED")
     blob_handler.flush_to_blob(f"{LOGS_ABFSS_PATH}/cnpj_pipeline_{pipeline_run_id}.log")
