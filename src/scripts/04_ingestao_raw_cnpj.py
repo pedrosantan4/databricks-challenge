@@ -43,6 +43,8 @@ if src_dir not in sys.path:
 
 # COMMAND ----------
 
+# COMMAND ----------
+
 # Import SmartFileLoader
 from utils.file_validator import SmartFileLoader
 from utils import config
@@ -63,6 +65,8 @@ log4j.LogManager.getLogger("py4j").setLevel(log4j.Level.ERROR)
 
 # COMMAND ----------
 
+# COMMAND ----------
+
 # DBUtils
 try:
     from pyspark.dbutils import DBUtils
@@ -71,6 +75,22 @@ except ImportError:
     # Fail fast if not on Databricks
     raise ImportError("Este script deve ser executado no Databricks (DBUtils required).")
 # Configuration
+
+# COMMAND ----------
+
+# COMMAND ----------
+
+# DBUtils
+try:
+    from pyspark.dbutils import DBUtils
+    dbutils = DBUtils(spark)
+except ImportError:
+    # Fail fast if not on Databricks
+    raise ImportError("Este script deve ser executado no Databricks (DBUtils required).")
+# Configuration
+
+# COMMAND ----------
+
 # COMMAND ----------
 
 # Configura acesso via Key Vault ou SAS/Env (Centralizado)
@@ -177,6 +197,8 @@ except Exception as e:
 
 # COMMAND ----------
 
+# COMMAND ----------
+
 # Logging
 class BlobStorageHandler(logging.Handler):
     def __init__(self, log_file_path: str):
@@ -219,6 +241,8 @@ def setup_logging(pipeline_run_id: str):
     logger.addHandler(blob_handler)
     
     return logger, blob_handler
+
+# COMMAND ----------
 
 # COMMAND ----------
 
@@ -474,6 +498,8 @@ def process_entity(entity_name: str, file_pattern_csv: str, logger: logging.Logg
 
 # COMMAND ----------
 
+# COMMAND ----------
+
 def run_pipeline():
     start_time = datetime.now()
     pipeline_run_id = start_time.strftime('%Y%m%d_%H%M%S')
@@ -509,8 +535,12 @@ def run_pipeline():
     logger.info("PIPELINE COMPLETED")
     blob_handler.flush_to_blob(f"{LOGS_ABFSS_PATH}/cnpj_pipeline_{pipeline_run_id}.log")
 
+
+
+
+# COMMAND ----------
+
 # COMMAND ----------
 
 if __name__ == "__main__":
     run_pipeline()
-

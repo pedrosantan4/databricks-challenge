@@ -1,4 +1,5 @@
 # Databricks notebook source
+# Databricks notebook source
 # MAGIC %md
 # MAGIC # Modelagem Gold: Star Schema
 # MAGIC 
@@ -424,3 +425,4 @@ def processar_gold():
 
 if __name__ == "__main__":
     processar_gold()
+

@@ -1,4 +1,5 @@
 # Databricks notebook source
+# Databricks notebook source
 # MAGIC %md
 # MAGIC # Transformação Silver: Balança Comercial
 # MAGIC 
@@ -12,8 +13,6 @@ from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, trim, lower, when, count, lit, upper
 import unicodedata
 from azure.storage.blob import ContainerClient
-import utils.config as config
-from utils.transformations import BaseTransform, normalize_column_name
 
 # Configuração de caminhos
 try:
@@ -33,7 +32,9 @@ src_path = os.path.join(project_root, 'src')
 if src_path not in sys.path:
     sys.path.append(src_path)
 
-
+# Importa módulos locais APÓS ajustar sys.path
+import utils.config as config
+from utils.transformations import BaseTransform, normalize_column_name
 
 # Configura Logger Global
 logger = logging.getLogger("BronzeToSilver_Balanca")
@@ -275,3 +276,4 @@ def process_balanca_comercial():
 
 if __name__ == "__main__":
     process_balanca_comercial()
+

@@ -1,4 +1,5 @@
 # Databricks notebook source
+# Databricks notebook source
 # MAGIC %md
 # MAGIC # Transformação Silver: Dados CNPJ
 # MAGIC 
@@ -366,3 +367,4 @@ def process_cnpj():
 
 if __name__ == "__main__":
     process_cnpj()
+
