@@ -32,6 +32,47 @@ USE_KEY_VAULT = False # Definido como False para usar apenas .env por enquanto
 # Detecta se está rodando no Databricks
 IS_DATABRICKS = "DATABRICKS_RUNTIME_VERSION" in os.environ
 
+def setup_windows_hadoop():
+    """
+    Configura HADOOP_HOME no Windows para evitar erros de winutils.
+    Tenta criar a estrutura de pastas e baixar o winutils.exe se necessário.
+    """
+    if os.name != 'nt' or IS_DATABRICKS:
+        return
+
+    hadoop_home = os.path.join(project_root, 'hadoop')
+    bin_dir = os.path.join(hadoop_home, 'bin')
+    winutils_exe = os.path.join(bin_dir, 'winutils.exe')
+
+    if not os.path.exists(bin_dir):
+        os.makedirs(bin_dir, exist_ok=True)
+
+    if not os.path.exists(winutils_exe):
+        print(f"[Config] 🛠️  Hadoop winutils.exe não encontrado em {winutils_exe}")
+        print("[Config] Tentando baixar winutils.exe para compatibilidade local...")
+        try:
+            import urllib.request
+            # URL de um repositório confiável para winutils (Spark 3.3+ compatível)
+            url = "https://github.com/cdarlint/winutils/raw/master/hadoop-3.3.4/bin/winutils.exe"
+            urllib.request.urlretrieve(url, winutils_exe)
+            print("[Config] ✅ winutils.exe baixado com sucesso!")
+        except Exception as e:
+            print(f"[Config] ⚠️  Falha ao baixar winutils.exe: {e}")
+            print("[Config] Por favor, baixe manualmente de https://github.com/cdarlint/winutils e coloque em hadoop/bin")
+
+    # Define as variáveis de ambiente necessárias para o Spark/Hadoop no Windows
+    os.environ['HADOOP_HOME'] = hadoop_home
+    # Adiciona bin ao PATH se necessário
+    if bin_dir not in os.environ['PATH']:
+        os.environ['PATH'] = bin_dir + os.pathsep + os.environ['PATH']
+    
+    # Configuração de sistema do Spark para ignorar verificação de permissões (comum no Windows)
+    # Isso será aplicado na criação da SparkSession nos scripts
+    print(f"[Config] ✅ HADOOP_HOME configurado em: {hadoop_home}")
+
+# Executa o setup do Windows se necessário
+setup_windows_hadoop()
+
 DATABRICKS_SCOPE = "databricks-scope-4"
 KV_SECRET_TARGET = "secret-storage-4"
 KV_SECRET_LANDING = "secret-landing"
@@ -173,10 +214,14 @@ def configure_spark_access(spark):
             spark.conf.set(f"fs.azure.sas.{layer}.{TARGET_ACCOUNT}.blob.core.windows.net", sas)
             
     # Configura SAS para Landing
+    def clean_sas(sas):
+        if not sas: return None
+        return sas[1:] if sas.startswith("?") else sas
+
     if SAS_TOKEN_BALANCA:
-        spark.conf.set(f"fs.azure.sas.balancacomercial.{SOURCE_ACCOUNT}.blob.core.windows.net", SAS_TOKEN_BALANCA)
+        spark.conf.set(f"fs.azure.sas.balancacomercial.{SOURCE_ACCOUNT}.blob.core.windows.net", clean_sas(SAS_TOKEN_BALANCA))
     if SAS_TOKEN_CNPJ:
-        spark.conf.set(f"fs.azure.sas.cnpj.{SOURCE_ACCOUNT}.blob.core.windows.net", SAS_TOKEN_CNPJ)
+        spark.conf.set(f"fs.azure.sas.cnpj.{SOURCE_ACCOUNT}.blob.core.windows.net", clean_sas(SAS_TOKEN_CNPJ))
         
     return "wasbs"
 

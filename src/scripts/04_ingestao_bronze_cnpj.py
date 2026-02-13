@@ -38,8 +38,21 @@ from utils.file_validator import SmartFileLoader
 from utils.logging_utils import TqdmLoggingHandler
 
 def get_spark_session():
-    """Obtém ou cria a sessão Spark ativa."""
-    return SparkSession.builder.getOrCreate()
+    """Obtém ou cria a sessão Spark ativa, incluindo pacotes necessários para ambiente local."""
+    builder = SparkSession.builder.appName("IngestaoBronzeCNPJ")
+    
+    if not config.IS_DATABRICKS:
+        # Configuração para ambiente local: tenta incluir pacotes do Azure e Delta
+        builder = (builder
+            .config("spark.jars.packages", "org.apache.hadoop:hadoop-azure:3.3.4,com.microsoft.azure:azure-storage:8.6.6,io.delta:delta-spark_2.12:3.0.0")
+            .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+            .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+            # Correções específicas para Windows
+            .config("spark.hadoop.fs.azure.enable.check.access", "false")
+            .config("spark.hadoop.fs.azure.skipUserGroupMetadataDuringInitialization", "true")
+        )
+    
+    return builder.getOrCreate()
 
 spark = get_spark_session()
 spark.sparkContext.setLogLevel("WARN")

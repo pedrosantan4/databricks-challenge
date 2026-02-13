@@ -41,8 +41,21 @@ if not logger.handlers:
     logger.addHandler(handler)
 
 def get_spark_session():
-    """Obtém ou cria a sessão Spark ativa."""
-    return SparkSession.builder.getOrCreate()
+    """Obtém ou cria a sessão Spark ativa, incluindo pacotes necessários para ambiente local."""
+    builder = SparkSession.builder.appName("IngestaoBronzeBalanca")
+    
+    if not config.IS_DATABRICKS:
+        # Configuração para ambiente local: tenta incluir pacotes do Azure e Delta
+        builder = (builder
+            .config("spark.jars.packages", "org.apache.hadoop:hadoop-azure:3.3.4,com.microsoft.azure:azure-storage:8.6.6,io.delta:delta-spark_2.12:3.0.0")
+            .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+            .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+            # Correções específicas para Windows
+            .config("spark.hadoop.fs.azure.enable.check.access", "false")
+            .config("spark.hadoop.fs.azure.skipUserGroupMetadataDuringInitialization", "true")
+        )
+    
+    return builder.getOrCreate()
 
 spark = get_spark_session()
 
@@ -174,8 +187,9 @@ def ingest_entity(entity_name, file_pattern, schema_mapping=None):
                 .load(full_source_pattern)
             )
         except Exception as e:
-            if "ClassNotFoundException" in str(e) or "NativeAzureFileSystem" in str(e):
-                logger.warning(f"   ⚠️ Falha ao ler do Cloud via Spark (Falta de Jars). Tentando download via SDK...")
+            error_msg = str(e)
+            if any(x in error_msg for x in ["ClassNotFoundException", "NativeAzureFileSystem", "StorageException", "authenticate"]):
+                logger.warning(f"   ⚠️ Falha ao ler do Cloud via Spark (Erro: {error_msg[:100]}...). Tentando download via SDK...")
                 temp_local_dir = download_blob_to_temp(SOURCE_CONTAINER, file_pattern)
                 if temp_local_dir:
                     df_stream = (spark.read

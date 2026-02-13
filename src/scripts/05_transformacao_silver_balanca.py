@@ -43,8 +43,20 @@ if not logger.handlers:
         logger.addHandler(handler)
 
 def get_spark_session():
-    """Obtém a sessão Spark ativa (Databricks)."""
-    return SparkSession.builder.getOrCreate()
+    """Obtém ou cria a sessão Spark ativa, incluindo pacotes necessários para ambiente local."""
+    builder = SparkSession.builder.appName("BronzeToSilver_Balanca")
+    
+    if not config.IS_DATABRICKS:
+        builder = (builder
+            .config("spark.jars.packages", "org.apache.hadoop:hadoop-azure:3.3.4,com.microsoft.azure:azure-storage:8.6.6,io.delta:delta-spark_2.12:3.0.0")
+            .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
+            .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+            # Correções específicas para Windows
+            .config("spark.hadoop.fs.azure.enable.check.access", "false")
+            .config("spark.hadoop.fs.azure.skipUserGroupMetadataDuringInitialization", "true")
+        )
+    
+    return builder.getOrCreate()
 
 def list_raw_folders(spark, protocol):
     """
